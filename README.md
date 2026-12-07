@@ -5,7 +5,7 @@ Sistema Integral de Gestión de Parques Industriales del Paraguay. Versión web 
 ## Estado
 
 - Frontend estático React + Vite.
-- Publicable en GitHub Pages.
+- Publicación pública automática deshabilitada; el acceso privado requiere un despliegue con control de acceso.
 - Datos históricos con corte declarado en julio de 2025.
 - Proyectos, matrices y documentos de ejemplo identificados como demostrativos.
 - Persistencia local en `localStorage`; no existe persistencia multiusuario.
@@ -50,17 +50,15 @@ npm run preview
 
 El frontend se genera en `dist/client`. En GitHub Actions, Vite utiliza la ruta base `/sigpi-paraguay/`.
 
-## Publicación
+## Publicación y acceso privado
 
-El workflow `.github/workflows/deploy-pages.yml` compila, prueba y publica `dist/client` en GitHub Pages al actualizar `main`. En la configuración del repositorio, Pages debe usar **GitHub Actions** como fuente.
+El workflow de GitHub Actions conserva las pruebas y no publica en GitHub Pages. El worker incorpora una barrera de acceso HTTP Basic en servidor y deniega el acceso cuando faltan las credenciales. No desplegar en un alojamiento estático que entregue archivos sin pasar por el worker.
 
-La primera publicación se realiza desde el repositorio público contenedor `Clorin9/Clorin9`, porque el conector autorizado permite escribir en repositorios existentes pero no crear uno nuevo. El código está preparado para migrarse posteriormente a `Clorin9/sigpi-paraguay` cambiando `VITE_BASE_PATH` a `/sigpi-paraguay/`.
+Configurar los secretos de servidor `SIGPI_PRIVATE_USER` y `SIGPI_PRIVATE_PASSWORD` (contraseña aleatoria ASCII de al menos 32 caracteres) mediante el proveedor de alojamiento. Nunca almacenarlos en Git ni usar variables VITE. El control protege únicamente las solicitudes que pasan por el worker; el alojamiento y los orígenes alternativos deben impedir acceso directo a archivos.
 
-- Repositorio público: https://github.com/Clorin9/Clorin9
-- Aplicación pública: https://sigpi-paraguay-2026.condeclo.chatgpt.site
-- Estado: publicación pública activa; la versión v0.6 queda preparada por este repositorio y su build verificado.
+Antes de operar: cambiar visibilidad del repositorio a privada, despublicar o proteger despliegues anteriores, verificar 401/503 sin credenciales en rutas y recursos y 200 con credenciales, revisar colaboradores, copias públicas y el historial de secretos. Esta versión no implementa usuarios múltiples, roles ni custodia documental.
 
-La ejecución de GitHub Actions aprobó instalación, build y pruebas. GitHub Pages no pudo activarse automáticamente porque esa configuración administrativa no está disponible para el conector; por ello, la versión pública se sirve mediante Sites con la misma compilación verificada.
+La configuración administrativa de GitHub y Sites es independiente de estos cambios de código.
 
 ## Protección de datos
 
